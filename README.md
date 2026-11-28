@@ -51,12 +51,11 @@ horizons, and both horizons beat the proposal target of R² > 0.85.
 | ARIMA | 5.115 | 6.746 | 0.830 | 0.439 | 0.458 | 0.448 | 0.069 |
 
 Alerts (LSTM, persistence-filtered): **5 at 30 min, 4 at 60 min — 9 total**
-on the test set. Full outputs in `results_pems05/` (`metrics.csv`,
-`predictions.csv`, `bottleneck_alerts.csv`).
+on the test set. Full outputs are in this repo: `metrics.csv`, `predictions.csv`, `bottleneck_alerts.csv`.
 
-![Actual vs LSTM-predicted speed](results_pems05/actual_vs_predicted.png)
-![Speed timeline with LOS F region](results_pems05/speed_timeline.png)
-![False Alarm Rate: instantaneous vs persistence-filtered](results_pems05/far_comparison.png)
+![Actual vs LSTM-predicted speed](actual_vs_predicted.png)
+![Speed timeline with LOS F region](speed_timeline.png)
+![False Alarm Rate: instantaneous vs persistence-filtered](far_comparison.png)
 
 ## Run it
 
