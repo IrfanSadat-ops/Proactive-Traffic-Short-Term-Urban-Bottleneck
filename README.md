@@ -57,69 +57,43 @@ on the test set. Full outputs are in this repo: `metrics.csv`, `predictions.csv`
 ![Speed timeline with LOS F region](speed_timeline.png)
 ![False Alarm Rate: instantaneous vs persistence-filtered](far_comparison.png)
 
-## Run it
+## Run it (Google Colab)
 
-```bash
-pip install -r requirements.txt
+Upload `pems05_2024_sensor501011151.csv` to Colab, run `!pip install -q statsmodels`, then paste `proactive_traffic_final_v2_paste_pems05.py` into one cell and Run (`EPOCHS = 50` by default). Or open `final.ipynb` and run the cells.
 
-# Your real dataset:
-python proactive_traffic.py --data data/traffic.csv --epochs 30
+## Dataset
 
-# Demo — no dataset needed, generates realistic synthetic data:
-python proactive_traffic.py --synthetic --epochs 30
+`pems05_2024_sensor501011151.csv` — California PeMS District 5, sensor 501011151, January 2024. 8,928 rows, 5-min steps. Columns:
 
-# Quick test:
-python proactive_traffic.py --synthetic --fast
-```
-
-## Dataset format
-
-CSV with three columns (names are auto-detected, case-insensitive):
-
-| DateTime | Junction | Vehicles |
+| datetime | junction | volume |
 |---|---|---|
-| 2015-11-01 00:00:00 | 1 | 12 |
-| 2015-11-01 00:05:00 | 1 | 15 |
+| 2024-01-01 00:00:00 | PEMS05-501011151 | 51 |
+| 2024-01-01 00:05:00 | PEMS05-501011151 | 59 |
 
-Accepted aliases: time = `DateTime / datetime / timestamp`,
-junction = `Junction / junction_id`, volume = `Vehicles / volume / count`.
-Put your file at `data/traffic.csv` (or pass `--data <path>`).
+Flow only — speed is derived with Greenshields (Vf = 60 km/h, capacity = max volume = 535). Source: EvoXXLTraffic (PEMS05, January 2024), Hugging Face, CC BY-NC 4.0. Original data: California PeMS (pems.dot.ca.gov).
 
-The proposal assumes 5-minute data. The script detects the time step from
-your file; if it is hourly, horizons are reported in steps × that step,
-so check the printed "Detected time step" line.
-
-## Outputs (`results/`)
+## Outputs
 
 | File | What it is |
 |---|---|
 | `metrics.csv` | MAE / RMSE / R² / Precision / Recall / F1 / FAR for every model × horizon |
 | `predictions.csv` | Test-set actual vs LSTM-predicted speed, with bottleneck flags |
-| `bottleneck_alerts.csv` | One row per persistence-filtered alert (junction, start, end, duration) |
+| `bottleneck_alerts.csv` | One row per persistence-filtered alert (start, end, duration) |
 | `actual_vs_predicted.png` | Actual vs predicted speed, 30-min horizon |
 | `speed_timeline.png` | Speed timeline with the LOS F (≤ 15 km/h) region shaded |
 | `far_comparison.png` | False Alarm Rate: instantaneous vs persistence-filtered thresholding |
 
-## Colab — paste kore chalano
-
-- `Proactive_Traffic_Colab.ipynb` — Colab e khule cell gulo krom moto Run koro: install → dataset upload → code → results.
-- `proactive_traffic_paste.py` — Colab er ekta cell e pura file ta paste kore Run koro. Kono command-line argument lage na; upore `DATA_FILE = "traffic.csv"` ar `EPOCHS = 30` bodle nilei hobe. `traffic.csv` na thakle synthetic demo data diye cholbe.
-
 ## Files
 
-- `proactive_traffic.py` — the whole implementation (single file, ~800 lines)
-- `proactive_traffic_paste.py` — same code, paste-friendly (no argparse)
-- `Proactive_Traffic_Colab.ipynb` — ready Colab notebook
-- `requirements.txt` — dependencies
-- `data/` — put `traffic.csv` here
+- `proactive_traffic_final_v2_paste_pems05.py` — the whole implementation, paste-friendly (no command-line arguments)
+- `final.ipynb` — the same code as a Colab notebook, with run outputs
+- `pems05_2024_sensor501011151.csv` / `.xlsx` — the dataset (January 2024, sensor 501011151)
+- `metrics.csv`, `predictions.csv`, `bottleneck_alerts.csv` — results of the full 50-epoch run
+- `actual_vs_predicted.png`, `speed_timeline.png`, `far_comparison.png` — result plots
 
 ## Notes for the report
 
-- If TensorFlow / sklearn / statsmodels is missing, the script prints a
-  warning and skips just that model instead of crashing — install them
-  from `requirements.txt` for the full comparison.
-- The expected findings in the proposal (LSTM beats ARIMA/Linear/MLP,
-  persistence filter cuts FAR by >30%, R² > 0.85 at 30 min) can be checked
-  directly in `results/metrics.csv` and `results/far_comparison.png`.
-  On synthetic demo data the numbers will differ from real data — report
-  the numbers from your real dataset.
+- If TensorFlow / sklearn / statsmodels is missing, the script prints a warning and skips just that model instead of crashing.
+- The expected findings in the proposal (LSTM beats ARIMA/Linear/MLP, persistence filter cuts FAR, R² > 0.85 at 30 min) can be checked directly in `metrics.csv` and `far_comparison.png`.
+- On synthetic demo data the numbers will differ from real data — report the numbers from the real dataset.
+- Naive is an additional baseline, not one of the proposal baselines (ARIMA, Linear Regression, MLP).
